@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080b0a">
+<meta name="theme-color" content="#121212">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Mi Música</title>
@@ -11,133 +12,274 @@
 
 <style>
 *{box-sizing:border-box}
+:root{--verde:#1ed760;--fondo:#121212;--panel:#242424;--gris:#b3b3b3}
 body{
- margin:0;background:#080b0a;color:white;
- font-family:Arial,sans-serif;padding:18px 15px 100px
+ margin:0;background:var(--fondo);color:white;
+ font-family:Arial,sans-serif;padding:0 0 100px
 }
-h1{color:#1ed760;font-size:29px;margin:10px 0}
-h2{font-size:21px;margin-top:28px}
-p{line-height:1.4}
-.sub{text-align:center;color:#aaa;margin-bottom:25px}
-button,input{font-size:15px;border:0;border-radius:12px;padding:13px}
-button{background:#1ed760;color:#061008;font-weight:bold;cursor:pointer}
-input{background:#202820;color:white;width:100%;margin:8px 0}
-.secundario{background:#303a32;color:white}
-.rojo{background:#783333;color:white}
-#estado{text-align:center;color:#1ed760;min-height:25px}
-.barra{display:flex;gap:8px}
+header{
+ padding:17px 16px 12px;
+ background:linear-gradient(180deg,#263b2c,#121212);
+}
+.cabecera{display:flex;align-items:center;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:9px}
+.logo{font-size:29px}
+.marca h1{font-size:23px;margin:0}
+.perfil{
+ width:35px;height:35px;border-radius:50%;
+ background:#333;display:grid;place-items:center;font-size:17px
+}
+h2{font-size:21px;margin:25px 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+p{line-height:1.45}
+.sub{color:var(--gris);font-size:13px;margin:5px 0 0}
+.contenido{padding:0 15px}
+.bienvenida{margin:17px 0 15px}
+.bienvenida h2{font-size:25px;margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 13px}
+.chip{
+ background:#303030;color:white;border-radius:25px;
+ padding:9px 15px;white-space:nowrap;font-size:13px
+}
+.chip.activo{background:var(--verde);color:#061008}
+button{border:0;cursor:pointer;font-weight:bold}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5}
+input{
+ font-size:15px;border:0;border-radius:10px;padding:14px;
+ background:#242424;color:white;width:100%;outline:none
+}
+input:focus{outline:2px solid var(--verde)}
+.buscador{display:flex;gap:8px;margin:15px 0}
+.buscador input{flex:1;min-width:0}
+.boton-verde{
+ background:var(--verde);color:#071109;
+ border-radius:25px;padding:12px 17px
+}
+.boton-oscuro{
+ background:#303030;color:white;
+ border-radius:25px;padding:11px 15px
+}
+.barra{display:flex;gap:9px;align-items:center}
 .barra button{flex:1}
+.accesos{
+ display:grid;grid-template-columns:1fr 1fr;gap:9px
+}
+.acceso{
+ background:#303030;border-radius:7px;overflow:hidden;
+ display:flex;align-items:center;min-height:65px;
+ font-size:13px;font-weight:bold
+}
+.acceso img{
+ width:65px;height:65px;object-fit:cover
+}
+.acceso span{padding:8px}
+.tarjetas{
+ display:flex;gap:13px;overflow-x:auto;
+ padding:3px 0 12px
+}
+.tarjeta{
+ width:145px;flex-shrink:0;background:#181818;
+ padding:10px;border-radius:8px
+}
+.tarjeta img{
+ width:125px;height:125px;object-fit:cover;
+ border-radius:5px;background:#303030
+}
+.tarjeta strong{display:block;font-size:13px;margin-top:9px}
+.tarjeta small{display:block;color:var(--gris);margin-top:5px}
 .resultado{
  display:flex;align-items:center;gap:12px;
- background:#18201b;padding:11px;border-radius:14px;
- margin:10px 0;min-width:0
+ background:transparent;padding:9px 5px;
+ border-radius:8px;margin:5px 0;min-width:0
 }
+.resultado:active{background:#303030}
 .portada{
- width:65px;height:65px;object-fit:cover;
- border-radius:9px;background:#303a32;flex-shrink:0
+ width:58px;height:58px;object-fit:cover;
+ border-radius:5px;background:#303030;flex-shrink:0
 }
 .info{flex:1;min-width:0}
-.info strong{display:block;overflow-wrap:anywhere}
-.info small{display:block;color:#aaa;margin-top:5px}
-.acciones{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.acciones button{padding:9px 11px;font-size:12px}
-.panel{
- background:#151d18;padding:16px;border-radius:17px;margin-top:12px
+.info strong{
+ display:block;overflow-wrap:anywhere;font-size:14px
 }
-#cancionActual{text-align:center;font-weight:bold}
-#artistaActual{text-align:center;color:#aaa}
-audio{width:100%;margin:12px 0}
-#volumen{accent-color:#1ed760}
-.etiqueta{color:#aaa;font-size:12px}
+.info small{display:block;color:var(--gris);margin-top:5px}
+.acciones{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acciones button{
+ padding:7px 10px;font-size:11px;border-radius:20px
+}
+.acciones button:first-child{background:var(--verde);color:#071109}
+.panel{
+ background:#242424;padding:17px;border-radius:12px;margin-top:12px
+}
+#cancionActual{text-align:center;font-weight:bold;font-size:18px}
+#artistaActual{text-align:center;color:var(--gris)}
+audio{width:100%;margin:14px 0}
+#volumen{accent-color:var(--verde)}
+.etiqueta{color:var(--gris);font-size:12px}
 .seccion{margin-top:25px}
+#estado{
+ color:#b3b3b3;font-size:12px;
+ padding:8px 16px;min-height:30px
+}
+.servicios{
+ background:#242424;border-radius:10px;padding:14px;margin:15px 0
+}
+.servicios .barra{margin-top:10px}
+.oculto{display:none!important}
 nav{
  position:fixed;bottom:0;left:0;right:0;
- background:#101712;border-top:1px solid #303a32;
- display:flex;justify-content:space-around;padding:12px 5px;
+ background:#101010;border-top:1px solid #292929;
+ display:flex;justify-content:space-around;
+ padding:9px 3px max(9px,env(safe-area-inset-bottom));
  z-index:10
 }
-nav button{background:transparent;color:#aaa;padding:8px;font-size:13px}
-nav button.activo{color:#1ed760}
-.oculto{display:none}
-footer{text-align:center;color:#777;font-size:12px;margin-top:35px}
+nav button{
+ background:transparent;color:#aaa;padding:7px 3px;
+ font-size:11px;display:flex;flex-direction:column;
+ align-items:center;gap:4px;flex:1
+}
+nav button b{font-size:21px;font-weight:normal}
+nav button.activo{color:white}
+nav button.activo b{color:var(--verde)}
+.titulo-fila{display:flex;justify-content:space-between;align-items:center}
+.titulo-fila h2{margin-bottom:12px}
+footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
 </style>
 </head>
 
 <body>
 
-<header style="text-align:center">
-<h1>🎵 Mi Música</h1>
-<p class="sub">Tu música, tu mundo.</p>
+<header>
+ <div class="cabecera">
+  <div class="marca">
+   <span class="logo">🎵</span>
+   <h1>Mi Música</h1>
+  </div>
+  <div class="perfil">♫</div>
+ </div>
+ <p class="sub">Tu música, tu mundo.</p>
 </header>
 
-<div class="barra">
-<button onclick="conectarSpotify()">🟢 Conectar Spotify</button>
-<button class="secundario" onclick="desconectarSpotify()">Desconectar</button>
-</div>
-
-<p id="estado">Listo para escuchar música</p>
+<div class="contenido">
 
 <section id="inicio">
-<h2>¡Bienvenido a Mi Música!</h2>
-<p style="color:#aaa">Busca canciones, descubre artistas y guarda tus favoritas.</p>
 
-<input id="busqueda" placeholder="¿Qué música quieres escuchar?">
-<button style="width:100%" onclick="buscarMusica()">🔍 Buscar música</button>
+ <div class="bienvenida">
+  <h2>¡Hola! 🎧</h2>
+  <p class="sub">¿Qué quieres escuchar hoy?</p>
+ </div>
 
-<div id="resultados"></div>
+ <div class="chips">
+  <button class="chip activo" onclick="mostrarSeccion('inicio',this)">Todo</button>
+  <button class="chip" onclick="mostrarSeccion('biblioteca',null)">Música</button>
+  <button class="chip" onclick="irBuscar()">Buscar</button>
+ </div>
 
-<div class="seccion">
-<h2>❤️ Tus favoritos</h2>
-<div class="barra">
-<button class="secundario" onclick="reproducirFavoritos()">▶ Reproducir</button>
-<button class="secundario" onclick="mezclarFavoritos()">🔀 Aleatorio</button>
-</div>
-<div id="favoritos"></div>
-</div>
+ <div class="accesos">
+  <div class="acceso" onclick="mostrarSeccion('biblioteca',null)">
+   <span style="font-size:24px">❤️</span>
+   <span>Tus favoritos</span>
+  </div>
+  <div class="acceso" onclick="irBuscar()">
+   <span style="font-size:24px">🔍</span>
+   <span>Buscar música</span>
+  </div>
+  <div class="acceso" onclick="mostrarSeccion('reproductorSeccion',null)">
+   <span style="font-size:24px">🎧</span>
+   <span>Reproductor</span>
+  </div>
+  <div class="acceso" onclick="conectarSpotify()">
+   <span style="font-size:24px">🟢</span>
+   <span>Conectar Spotify</span>
+  </div>
+ </div>
+
+ <div class="seccion">
+  <div class="titulo-fila">
+   <h2>Tu música favorita</h2>
+  </div>
+  <div class="barra">
+   <button class="boton-verde" onclick="reproducirFavoritos()">▶ Reproducir</button>
+   <button class="boton-oscuro" onclick="mezclarFavoritos()">🔀 Aleatorio</button>
+  </div>
+  <div id="favoritos"></div>
+ </div>
+
+ <div class="seccion">
+  <h2>Descubre música nueva</h2>
+  <p class="sub">Busca canciones y artistas en tus plataformas favoritas.</p>
+  <div class="buscador">
+   <input id="busqueda" placeholder="Canción o artista...">
+   <button class="boton-verde" onclick="buscarMusica()">Buscar</button>
+  </div>
+  <div id="resultados"></div>
+ </div>
+
+ <div class="servicios">
+  <h3>Tus plataformas musicales</h3>
+  <p class="sub">Spotify · Jamendo · Audius · Apple Music</p>
+  <div class="barra">
+   <button class="boton-verde" onclick="conectarSpotify()">Conectar Spotify</button>
+   <button class="boton-oscuro" onclick="desconectarSpotify()">Desconectar</button>
+  </div>
+ </div>
+
 </section>
 
 <section id="biblioteca" class="oculto">
-<h2>🎵 Mi biblioteca</h2>
-<p style="color:#aaa">Tus canciones guardadas en Mi Música.</p>
-<div id="bibliotecaLista"></div>
+ <h2>Tu biblioteca</h2>
+ <p class="sub">Todas las canciones que guardaste.</p>
+ <div id="bibliotecaLista"></div>
 </section>
 
 <section id="reproductorSeccion" class="oculto">
-<h2>🎧 Reproductor</h2>
-<div class="panel">
-<p id="cancionActual">Selecciona una canción</p>
-<p id="artistaActual">Mi Música</p>
+ <h2>Reproductor</h2>
+ <div class="panel">
+  <div style="text-align:center;font-size:65px;margin:12px">🎵</div>
+  <p id="cancionActual">Selecciona una canción</p>
+  <p id="artistaActual">Mi Música</p>
 
-<audio id="reproductor" controls preload="none"></audio>
+  <audio id="reproductor" controls preload="none"></audio>
 
-<div class="barra">
-<button class="secundario" onclick="anterior()">⏮</button>
-<button onclick="alternarReproduccion()">▶ / ⏸</button>
-<button class="secundario" onclick="siguiente()">⏭</button>
-</div>
+  <div class="barra">
+   <button class="boton-oscuro" onclick="anterior()">⏮</button>
+   <button class="boton-verde" onclick="alternarReproduccion()">▶ / ⏸</button>
+   <button class="boton-oscuro" onclick="siguiente()">⏭</button>
+  </div>
 
-<p class="etiqueta">🔊 Volumen</p>
-<input id="volumen" type="range" min="0" max="1" step="0.01" value="1">
+  <p class="etiqueta">🔊 Volumen</p>
+  <input id="volumen" type="range" min="0" max="1" step="0.01" value="1">
 
-<div class="barra">
-<button class="secundario" onclick="alternarAleatorio()" id="aleatorio">🔀 Aleatorio: NO</button>
-<button class="secundario" onclick="detener()">⏹ Detener</button>
-</div>
+  <div class="barra" style="margin-top:12px">
+   <button class="boton-oscuro" onclick="alternarAleatorio()" id="aleatorio">🔀 Aleatorio: NO</button>
+   <button class="boton-oscuro" onclick="detener()">⏹ Detener</button>
+  </div>
 
-<p class="etiqueta">
-Las canciones de Spotify se abren en Spotify. Las demás se reproducen aquí cuando tienen audio disponible.
-</p>
-</div>
+  <p class="etiqueta">
+   Las canciones de Spotify se abren en Spotify. Las demás se reproducen aquí cuando tienen audio disponible.
+  </p>
+ </div>
 </section>
 
-<nav>
-<button class="activo" onclick="mostrarSeccion('inicio',this)">⌂ Inicio</button>
-<button onclick="irBuscar()">⌕ Buscar</button>
-<button onclick="mostrarSeccion('biblioteca',this)">♫ Biblioteca</button>
-<button onclick="mostrarSeccion('reproductorSeccion',this)">▶ Reproductor</button>
-</nav>
-
+<p id="estado">Listo para escuchar música</p>
 <footer>Mi Música · Tu colección musical</footer>
+
+</div>
+
+<nav>
+ <button class="activo" onclick="mostrarSeccion('inicio',this)">
+  <b>⌂</b>Inicio
+ </button>
+ <button onclick="irBuscar()">
+  <b>⌕</b>Buscar
+ </button>
+ <button onclick="mostrarSeccion('biblioteca',this)">
+  <b>♫</b>Tu biblioteca
+ </button>
+ <button onclick="mostrarSeccion('reproductorSeccion',this)">
+  <b>▶</b>Reproductor
+ </button>
+</nav>
 
 <script>
 "use strict";
@@ -528,9 +670,9 @@ function tarjeta(c){
      `<button data-accion="play" data-id="${escapar(c.id)}">▶ Escuchar</button>`:""
     }
     ${c.enlace?
-     `<button class="secundario" data-accion="open" data-id="${escapar(c.id)}">Abrir</button>`:""
+     `<button class="boton-oscuro" data-accion="open" data-id="${escapar(c.id)}">Abrir</button>`:""
     }
-    <button class="secundario" data-accion="like" data-id="${escapar(c.id)}">
+    <button class="boton-oscuro" data-accion="like" data-id="${escapar(c.id)}">
      ${esFavorita(c.id)?"❤️ Guardada":"♡ Me gusta"}
     </button>
    </div>
@@ -558,7 +700,7 @@ function mostrarFavoritos(){
  const cont=$("favoritos");
 
  if(!favoritos.length){
-  cont.innerHTML="<p style='color:#aaa'>Todavía no guardaste canciones.</p>";
+  cont.innerHTML="<p class='sub'>Todavía no guardaste canciones.</p>";
   return;
  }
 
@@ -571,7 +713,7 @@ function mostrarBiblioteca(){
  const cont=$("bibliotecaLista");
 
  if(!favoritos.length){
-  cont.innerHTML="<p style='color:#aaa'>Tu biblioteca está vacía.</p>";
+  cont.innerHTML="<p class='sub'>Tu biblioteca está vacía.</p>";
   return;
  }
 
