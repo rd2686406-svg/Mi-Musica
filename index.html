@@ -251,7 +251,7 @@ function renderFavorites(){
  $("libraryList").innerHTML=favorites.length?favorites.map(songCard).join(""):'<p class="empty">Tu biblioteca está vacía.</p>';
 }
 function renderPlaylists(){
- $("playlists").innerHTML=playlists.length?playlists.map((p,i)=>`<div class="panel"><div class="row"><strong>${escapeHTML(p.name)}</strong><button class="dark" data-playlist="${i}">Ver canciones (${p.ids.length})</button></div><div id="playlist-${i}"></div></div>`).join(""):'<p class="empty">Todavía no tienes playlists.</p>';
+ $("playlists").innerHTML=playlists.length?playlists.map((p,i)=>`<div class="panel"><div class="row"><strong>${escapeHTML(p.name)}</strong><button class="dark" data-playlist="${i}">Ver canciones (${p.ids.length})</button></div>${p.spotifyUrl?`<button class="dark" style="margin-top:8px" data-action="open-playlist" data-id="${i}">Abrir en Spotify</button>`:""}<div id="playlist-${i}"></div></div>`).join(""):'<p class="empty">Todavía no tienes playlists.</p>';
 }
 function renderAll(){renderFavorites();renderPlaylists();renderResults();}
 async function searchJamendo(q){
@@ -273,7 +273,7 @@ async function searchApple(q){
 }
 async function searchSpotify(q){
  const token=await getToken();if(!token)throw Error("Spotify no conectado");
- const response=await fetch("https://api.spotify.com/v1/search?"+new URLSearchParams({q,type:"track",limit:"15"}),{headers:{Authorization:"Bearer "+token}});
+ const response=await fetch("https://api.spotify.com/v1/search?"+new URLSearchParams({q,type:"track",limit:"10"}),{headers:{Authorization:"Bearer "+token}});
  if(!response.ok)throw Error(response.status===403?"Spotify no permite la búsqueda con esta cuenta o configuración.":"Spotify "+response.status);
  const data=await response.json();
  return (data.tracks?.items||[]).map(x=>({id:"spotify-"+x.id,spotifyId:x.id,title:x.name,artist:x.artists.map(a=>a.name).join(", "),audio:"",url:x.external_urls?.spotify||("https://open.spotify.com/track/"+x.id),image:x.album?.images?.[0]?.url||"",platform:"Spotify"}));
@@ -292,13 +292,14 @@ async function spotifyAllPages(url,token){
  const all=[];let next=url;let safety=0;
  while(next&&safety<100){
   const data=await spotifyFetch(next,token);
-  all.push(...(data.items||[]));
+  if(!Array.isArray(data.items))return {items:all,hasItemsField:false};
+  all.push(...data.items);
   next=data.next||null;safety++;
  }
- return all;
+ return {items:all,hasItemsField:true};
 }
 function spotifyTrackToSong(track){
- if(!track||!track.id)return null;
+ if(!track||!track.id||track.type&&track.type!=="track")return null;
  return {
   id:"spotify-"+track.id,
   spotifyId:track.id,
@@ -313,18 +314,158 @@ function spotifyTrackToSong(track){
 async function importSpotifyLibrary(){
  const token=await getToken();
  if(!token){status("Primero conecta tu cuenta de Spotify.");return;}
- status("Importando tus canciones favoritas de Spotify...");
+ const importButton=document.querySelector('button[onclick="importSpotifyLibrary()"]');
+ if(importButton){importButton.disabled=true;importButton.textContent="Importando...";}
+ let addedTracks=0,addedLists=0,importedPlaylistTracks=0,skippedLists=0;
  try{
-  const savedItems=await spotifyAllPages("https://api.spotify.com/v1/me/tracks?limit=50",token);
-  let addedTracks=0;
-  const allImported=[];
+  status("Importando tus canciones favoritas de Spotify...");
+  const savedResult=await spotifyAllPages("https://api.spotify.com/v1/me/tracks?limit=50",token);
+  if(!savedResult.hasItemsField)throw Error("Spotify no devolvió tu biblioteca de canciones");
   const known=new Set(favorites.map(song=>song.id));
-  for(const item of savedItems){
-   const song=spotifyTrackToSong(item.track);
+  for(const saved of savedResult.items){
+   const song=spotifyTrackToSong(saved.track||saved.item);
    if(!song)continue;
-   rememberSong(song);allImported.push(song);
+   rememberSong(song);
    if(!known.has(song.id)){favorites.push(song);known.add(song.id);addedTracks++;}
   }
-  saveFavorites();
-  status("Favoritos importados. Buscando tus playlists...");
-  const spotifyLists=await spotifyAllPages("https://api.spotify.com/v1/me/playlists?
+  saveFavorites();renderAll();
+  status("Tus favoritos están importados. Ahora busco tus playlists...");
+
+  const listsResult=await spotifyAllPages("https://api.spotify.com/v1/me/playlists?limit=50",token);
+  if(!listsResult.hasItemsField)throw Error("Spotify no devolvió tus playlists");
+  for(const remoteList of listsResult.items){
+   if(!remoteList?.id)continue;
+   let localList=playlists.find(p=>p.spotifyPlaylistId===remoteList.id);
+   if(!localList){
+    localList={name:remoteList.name||"Playlist de Spotify",ids:[],spotifyPlaylistId:remoteList.id,source:"Spotify",spotifyUrl:remoteList.external_urls?.spotify||("https://open.spotify.com/playlist/"+remoteList.id),image:remoteList.images?.[0]?.url||""};
+    playlists.push(localList);addedLists++;
+   }else{
+    localList.name=remoteList.name||localList.name;
+    localList.spotifyUrl=remoteList.external_urls?.spotify||localList.spotifyUrl;
+    localList.image=remoteList.images?.[0]?.url||localList.image;
+   }
+   try{
+    const playlistResult=await spotifyAllPages("https://api.spotify.com/v1/playlists/"+encodeURIComponent(remoteList.id)+"/items?limit=50",token);
+    if(!playlistResult.hasItemsField){skippedLists++;continue;}
+    for(const entry of playlistResult.items){
+     const song=spotifyTrackToSong(entry.item||entry.track);
+     if(!song)continue;
+     rememberSong(song);
+     if(!known.has(song.id)){favorites.push(song);known.add(song.id);addedTracks++;}
+     if(!localList.ids.includes(song.id)){localList.ids.push(song.id);importedPlaylistTracks++;}
+    }
+   }catch(playlistError){
+    skippedLists++;
+   }
+  }
+  saveFavorites();savePlaylists();renderAll();
+  let message="Importación terminada: "+addedTracks+" canciones nuevas, "+addedLists+" playlists nuevas y "+importedPlaylistTracks+" canciones añadidas a las playlists.";
+  if(skippedLists)message+=" No pude leer el contenido de "+skippedLists+" playlist(s); Spotify solo permite leer las canciones de listas que tú creaste o en las que colaboras.";
+  status(message);
+ }catch(error){
+  saveFavorites();savePlaylists();renderAll();
+  status("No se pudo completar la importación: "+error.message+". Desconecta Spotify y vuelve a conectarlo para aceptar los permisos nuevos.");
+ }finally{
+  if(importButton){importButton.disabled=false;importButton.textContent="⬇ Importar mis favoritos y playlists";}
+ }
+}
+
+function renderResults(){
+ $("results").innerHTML=currentResults.length?currentResults.map(songCard).join(""):'<p class="empty">Escribe una canción o artista para comenzar.</p>';
+}
+async function searchMusic(){
+ const q=$("query").value.trim();if(!q){status("Escribe el nombre de una canción o artista.");return;}
+ $("results").innerHTML="";status("Buscando música...");
+ const names=["Jamendo","Audius","Apple Music","Spotify"];
+ const answers=await Promise.allSettled([searchJamendo(q),searchAudius(q),searchApple(q),searchSpotify(q)]);
+ let songs=[],errors=[];
+ answers.forEach((answer,i)=>{if(answer.status==="fulfilled")songs=songs.concat(answer.value);else errors.push(names[i]);});
+ const unique=[],ids=new Set();songs.forEach(song=>{if(!ids.has(song.id)){ids.add(song.id);unique.push(song);}});
+ currentResults=unique;renderResults();
+ status(unique.length+" resultados encontrados."+(errors.length?" No respondieron: "+errors.join(", "):""));
+}
+function playSong(song){
+ if(!song)return;
+ if(!song.audio){if(song.url){window.open(song.url,"_blank","noopener");status("Abriendo "+song.platform+"...");}else status("Esta canción no tiene audio disponible.");return;}
+ playAudioSong(song);
+}
+function playAudioSong(song){
+ audio.src=song.audio;$("nowTitle").textContent=song.title;$("nowArtist").textContent=song.artist;
+ showSection("player",null);audio.play().catch(()=>status("No se pudo reproducir el audio."));
+ if("mediaSession" in navigator&&"MediaMetadata" in window){
+  navigator.mediaSession.metadata=new MediaMetadata({title:song.title,artist:song.artist,album:"Mi Música",artwork:song.image?[{src:song.image,sizes:"512x512",type:"image/jpeg"}]:[]});
+  try{navigator.mediaSession.setActionHandler("play",()=>audio.play());navigator.mediaSession.setActionHandler("pause",()=>audio.pause());navigator.mediaSession.setActionHandler("previoustrack",previousTrack);navigator.mediaSession.setActionHandler("nexttrack",nextTrack);}catch(e){}
+ }
+}
+function playFromResults(id){queue=currentResults.filter(s=>s.audio);queueIndex=queue.findIndex(s=>s.id===id);if(queueIndex<0){playSong(songsById[id]);return;}playSong(queue[queueIndex]);}
+function nextTrack(){
+ if(!queue.length)return;
+ if(shuffle&&queue.length>1){let n;do{n=Math.floor(Math.random()*queue.length);}while(n===queueIndex);queueIndex=n;}else queueIndex=(queueIndex+1)%queue.length;
+ playSong(queue[queueIndex]);
+}
+function previousTrack(){
+ if(!queue.length)return;if(audio.currentTime>3){audio.currentTime=0;return;}
+ queueIndex=(queueIndex-1+queue.length)%queue.length;playSong(queue[queueIndex]);
+}
+audio.addEventListener("ended",()=>{if(queue.length)nextTrack();});
+function togglePlay(){if(!audio.src)return;if(audio.paused)audio.play().catch(()=>status("No se pudo reproducir."));else audio.pause();}
+function stopTrack(){audio.pause();audio.currentTime=0;}
+$("volume").addEventListener("input",e=>audio.volume=Number(e.target.value));
+function toggleShuffle(){shuffle=!shuffle;$("shuffleBtn").textContent="🔀 Aleatorio: "+(shuffle?"SÍ":"NO");}
+function playFavorites(){
+ queue=favorites.filter(s=>s.audio);if(!queue.length){status("No tienes favoritos con audio reproducible aquí.");return;}queueIndex=0;playSong(queue[0]);
+}
+function shuffleFavorites(){
+ queue=favorites.filter(s=>s.audio);if(!queue.length){status("No tienes favoritos con audio reproducible aquí.");return;}
+ for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]];}
+ queueIndex=0;playSong(queue[0]);
+}
+function createPlaylist(){
+ const name=$("playlistName").value.trim();if(!name){status("Escribe un nombre para la playlist.");return;}
+ playlists.push({name,ids:[]});$("playlistName").value="";savePlaylists();renderPlaylists();status("Playlist creada. Guarda canciones y agrégalas desde tus favoritos.");
+}
+function addFavoriteToPlaylist(songId,index){
+ const playlist=playlists[index];if(!playlist)return;
+ if(!playlist.ids.includes(songId))playlist.ids.push(songId);savePlaylists();renderPlaylists();status("Canción agregada a "+playlist.name+".");
+}
+function renderPlaylistSongs(index){
+ const playlist=playlists[index];if(!playlist)return;
+ const target=$("playlist-"+index);if(!target)return;
+ const songs=playlist.ids.map(id=>favorites.find(s=>s.id===id)).filter(Boolean);
+ target.innerHTML=songs.length?songs.map(songCard).join(""):'<p class="empty">Agrega canciones desde tus favoritos.</p>';
+}
+$("mp3Picker").addEventListener("change",event=>{
+ objectUrls.forEach(url=>URL.revokeObjectURL(url));objectUrls=[];
+ mp3Tracks=Array.from(event.target.files||[]).filter(file=>file.type.startsWith("audio/")||file.name.toLowerCase().endsWith(".mp3")).map((file,index)=>{
+  const url=URL.createObjectURL(file);objectUrls.push(url);
+  return {id:"local-mp3-"+index+"-"+file.name,title:file.name.replace(/\.[^.]+$/,""),artist:"Archivo de tu teléfono",audio:url,url:"",image:"",platform:"MP3"};
+ });
+ $("mp3List").innerHTML=mp3Tracks.length?mp3Tracks.map(songCard).join(""):'<p class="empty">No seleccionaste archivos MP3.</p>';
+ status(mp3Tracks.length+" archivos seleccionados.");
+});
+document.addEventListener("click",event=>{
+ const button=event.target.closest("button");if(!button)return;
+ const action=button.dataset.action,id=button.dataset.id;
+ if(action==="play"){const song=songsById[id];if(song){if(song.platform==="MP3"){queue=mp3Tracks;queueIndex=queue.findIndex(x=>x.id===id);playSong(song);}else playFromResults(id);}}
+ if(action==="open"){const song=songsById[id];if(song?.url)window.open(song.url,"_blank","noopener");}
+ if(action==="open-playlist"){
+  const playlist=playlists[Number(id)];
+  if(playlist?.spotifyUrl)window.open(playlist.spotifyUrl,"_blank","noopener");
+ }
+ if(action==="like")toggleFavorite(id);
+ if(action==="add-playlist"){
+  if(!playlists.length){status("Primero crea una playlist en Tu biblioteca.");return;}
+  const choices=playlists.map((p,i)=>(i+1)+". "+p.name).join("\\n");
+  const answer=prompt("¿A qué playlist quieres agregar esta canción?\\n"+choices+"\\nEscribe el número:");
+  const index=Number(answer)-1;
+  if(Number.isInteger(index)&&index>=0&&index<playlists.length)addFavoriteToPlaylist(id,index);
+ }
+ if(button.dataset.playlist!==undefined)renderPlaylistSongs(Number(button.dataset.playlist));
+});
+$("query").addEventListener("keydown",event=>{if(event.key==="Enter")searchMusic();});
+renderAll();
+handleSpotifyReturn();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
+</script>
+</body>
+</html>
