@@ -1,104 +1,488 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#080b0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Mi Música</title>
+<link rel="manifest" href="./manifest.json">
+
 <style>
-:root{--bg:#000;--panel:#121212;--panel2:#1d1d1d;--text:#fff;--muted:#b3b3b3;--green:#1ed760}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;padding-bottom:86px}
-button{font:inherit;border:0;cursor:pointer}.top{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#090909;position:sticky;top:0;z-index:5}
-.brand{font-size:21px;font-weight:800;letter-spacing:-.7px}.profile{width:34px;height:34px;border-radius:50%;background:#303030;color:#fff;font-weight:bold}
-main{padding:12px 16px 24px}.chips{display:flex;gap:8px;overflow:auto;padding:5px 0 17px;scrollbar-width:none}.chip{white-space:nowrap;border-radius:22px;padding:9px 15px;background:#292929;color:white;font-size:13px}.chip.active{background:var(--green);color:#000}
-h2{font-size:21px;margin:17px 0 12px;letter-spacing:-.5px}.smallhead{display:flex;align-items:center;justify-content:space-between}.smallhead button{background:none;color:var(--muted);font-weight:bold}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{display:flex;align-items:center;gap:9px;background:#292929;border-radius:5px;overflow:hidden;min-height:66px;font-size:13px;font-weight:700}.cover{width:66px;height:66px;flex:none;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,#405b51,#17241f)}.cover.pink{background:linear-gradient(135deg,#9b536e,#34202d)}.cover.blue{background:linear-gradient(135deg,#426b91,#172b42)}.cover.gold{background:linear-gradient(135deg,#b38b42,#44331b)}.cover.purple{background:linear-gradient(135deg,#7455a0,#30213d)}
-.shelf{display:flex;gap:13px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.album{width:142px;flex:none}.art{width:142px;height:142px;border-radius:5px;display:grid;place-items:center;font-size:43px;background:linear-gradient(135deg,#45665c,#182b25);box-shadow:0 4px 14px #0008}.art.a2{background:linear-gradient(135deg,#8b536e,#382334)}.art.a3{background:linear-gradient(135deg,#4e6995,#1b2943)}.art.a4{background:linear-gradient(135deg,#a47a3d,#49351d)}.art.a5{background:linear-gradient(135deg,#745c9b,#30233e)}.album b{display:block;font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.album span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-.page{display:none}.page.active{display:block}.library-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 15px}.library-head h2{margin:0}.round{border-radius:50%;width:35px;height:35px;background:#242424;color:#fff;font-size:20px}.filters{display:flex;gap:8px;overflow:auto;margin-bottom:15px}.filter{padding:8px 14px;border-radius:20px;background:#292929;color:#fff;font-size:13px;white-space:nowrap}.filter.active{background:#fff;color:#111}
-.sort{color:var(--muted);font-size:12px;margin:8px 0 14px}.library-item{display:flex;align-items:center;gap:12px;padding:7px 0}.library-item .art{width:58px;height:58px;font-size:23px;flex:none}.library-item b{font-size:14px}.library-item small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
-.searchbox{display:flex;align-items:center;gap:9px;background:#fff;color:#111;border-radius:7px;padding:13px;margin:12px 0 20px}.searchbox input{border:0;outline:0;width:100%;font-size:15px}.search-result{padding:13px 0;border-bottom:1px solid #292929;color:var(--muted)}
-.profile-card{text-align:center;padding:28px 10px}.avatar{width:100px;height:100px;border-radius:50%;margin:auto;background:linear-gradient(135deg,#577b70,#1e302a);display:grid;place-items:center;font-size:38px}.profile-card h2{margin:14px 0 5px}.profile-card p{color:var(--muted);font-size:12px}.setting{padding:17px 4px;border-bottom:1px solid #292929;font-size:14px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#080808;border-top:1px solid #242424;display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:10}.nav{background:none;color:#aaa;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;min-width:60px}.nav strong{font-size:21px;font-weight:400}.nav.active{color:#fff}
-.notice{background:#242424;border-radius:8px;padding:13px;color:#ddd;font-size:12px;line-height:1.5;margin:14px 0}.greenbtn{background:var(--green);color:#000;border-radius:22px;padding:11px 17px;font-weight:700}.plainbtn{background:#292929;color:white;border-radius:22px;padding:10px 14px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.empty{color:var(--muted);font-size:13px;padding:16px 0}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b0a;color:white;
+ font-family:Arial,sans-serif;padding-bottom:100px
+}
+header{padding:25px 18px 12px}
+header h1{font-size:29px;margin:0}
+header p{color:#aaa;margin:7px 0}
+main{padding:12px 16px}
+h2{font-size:21px}
+.panel{
+ background:#171b19;border-radius:17px;
+ padding:17px;margin:12px 0
+}
+button{
+ border:0;border-radius:25px;padding:12px 18px;
+ background:#1ed760;color:#071109;
+ font-size:14px;font-weight:bold;cursor:pointer
+}
+button.secondary{background:#303633;color:white}
+button.small{padding:8px 12px}
+input[type=search]{
+ width:100%;padding:15px;border:0;
+ border-radius:12px;background:#242a27;
+ color:white;font-size:15px
+}
+.upload{
+ display:block;text-align:center;
+ background:#1ed760;color:#071109;
+ padding:15px;border-radius:30px;font-weight:bold;
+ cursor:pointer;margin-top:12px
+}
+.upload input{display:none}
+.notice{font-size:13px;color:#aaa;line-height:1.5}
+.tabs{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#111512;border-top:1px solid #303630;
+ display:flex;justify-content:space-around;
+ padding:13px 5px calc(13px + env(safe-area-inset-bottom));
+ z-index:5
+}
+.tabs button{
+ background:transparent;color:#aaa;
+ padding:8px;font-size:12px
+}
+.tabs button.active{color:#1ed760}
+.playlist{
+ display:flex;align-items:center;gap:13px;
+ padding:12px 0;border-bottom:1px solid #292e2b
+}
+.cover{
+ width:55px;height:55px;flex-shrink:0;
+ display:flex;align-items:center;justify-content:center;
+ border-radius:9px;background:linear-gradient(135deg,#155c38,#222);
+ font-size:24px
+}
+.info{flex:1;min-width:0}
+.info strong{display:block;overflow-wrap:anywhere}
+.info small{display:block;color:#aaa;margin-top:5px}
+.track{
+ display:flex;align-items:center;gap:10px;
+ padding:12px 0;border-bottom:1px solid #292e2b
+}
+.track .info{flex:1}
+.track button{flex-shrink:0}
+.empty{text-align:center;color:#aaa;padding:35px 10px}
+#message{color:#1ed760;font-size:14px;margin-top:12px}
+.hidden{display:none!important}
 </style>
 </head>
+
 <body>
-<header class="top"><div class="brand">♫ Mi Música</div><button class="profile" onclick="showPage('perfil')">M</button></header>
+
+<header>
+ <h1>♫ Mi Música</h1>
+ <p>Tu música, tu mundo.</p>
+</header>
+
 <main>
-<section id="inicio" class="page active">
-<div class="chips"><button class="chip active">Todas</button><button class="chip">Música</button><button class="chip">Podcasts</button><button class="chip">Audiolibros</button></div>
-<div class="tiles" id="quickTiles">
-<div class="tile"><div class="cover">♫</div>Mis canciones favoritas</div><div class="tile"><div class="cover pink">♡</div>Me gusta</div>
-<div class="tile"><div class="cover blue">◉</div>Éxitos para ti</div><div class="tile"><div class="cover gold">☼</div>Descubrir música</div>
-<div class="tile"><div class="cover purple">♪</div>Reproducción reciente</div><div class="tile"><div class="cover">＋</div>Mi colección</div>
-</div>
-<div class="smallhead"><h2>Estaciones populares</h2><button onclick="showPage('buscar')">Ver todo</button></div>
-<div class="shelf"><div class="album"><div class="art">🎧</div><b>Para relajarse</b><span>Música para ti</span></div><div class="album"><div class="art a2">🎤</div><b>Éxitos latinos</b><span>Una selección</span></div><div class="album"><div class="art a3">🌙</div><b>Modo noche</b><span>Para escuchar</span></div><div class="album"><div class="art a4">☀️</div><b>Buen día</b><span>Tu estación</span></div></div>
-<h2>Recomendado para ti</h2><div class="shelf"><div class="album"><div class="art a5">♫</div><b>Tu mezcla diaria</b><span>Basado en tus gustos</span></div><div class="album"><div class="art a2">🎸</div><b>Pop latino</b><span>Lo mejor de hoy</span></div><div class="album"><div class="art a3">🎹</div><b>Éxitos del momento</b><span>Para ti</span></div></div>
-<div class="notice">Conecta Spotify desde Biblioteca para ver tus playlists y canciones guardadas. La conexión importa tu biblioteca; la reproducción completa de Spotify se realiza en Spotify.</div>
+
+<section id="home">
+ <div class="panel">
+  <h2>Importar Spotify</h2>
+  <p class="notice">
+   Importa tus playlists desde el archivo JSON
+   descargado de tu cuenta de Spotify.
+  </p>
+
+  <label class="upload">
+   Seleccionar archivo de Spotify
+   <input id="fileInput" type="file"
+    accept=".json,.csv,.txt,application/json,text/csv">
+  </label>
+
+  <div id="message"></div>
+
+  <p class="notice">
+   La importación funciona sin conectar Spotify Developer.
+   Tus datos se guardan en este teléfono.
+  </p>
+ </div>
+
+ <h2>Tu biblioteca</h2>
+ <div id="playlistList"></div>
 </section>
-<section id="buscar" class="page">
-<h2>Buscar</h2><div class="searchbox">⌕ <input id="q" placeholder="¿Qué quieres escuchar?" oninput="searchLocal()"></div>
-<h2>Explorar todo</h2><div class="tiles"><div class="tile"><div class="cover pink">🎤</div>Pop</div><div class="tile"><div class="cover blue">🎸</div>Rock</div><div class="tile"><div class="cover gold">🌴</div>Latina</div><div class="tile"><div class="cover purple">🎹</div>Relax</div></div><div id="searchResults"></div>
+
+<section id="library" class="hidden">
+ <h2>Tu biblioteca</h2>
+ <input id="search" type="search"
+ placeholder="Buscar canciones o artistas...">
+ <div id="allTracks"></div>
 </section>
-<section id="biblioteca" class="page">
-<div class="library-head"><h2>Tu biblioteca</h2><button class="round" onclick="showPage('crear')">＋</button></div>
-<div class="filters"><button class="filter active">Playlists</button><button class="filter">Álbumes</button><button class="filter">Artistas</button></div>
-<div class="actions"><button class="plainbtn" onclick="connectSpotify()">Conectar Spotify</button><button class="plainbtn" onclick="importSpotifyLibrary()">Importar música</button></div>
-<div class="sort">↕　Recientes</div><div id="spotifyStatus" class="notice">Conecta tu cuenta de Spotify para cargar tus playlists y canciones guardadas.</div>
-<div id="libraryList"><div class="library-item"><div class="art">♡</div><div><b>Canciones que te gustan</b><small>Playlist • Tu biblioteca</small></div></div><div class="library-item"><div class="art a2">♫</div><div><b>Mis playlists</b><small>Tus colecciones</small></div></div></div>
+
+<section id="favorites" class="hidden">
+ <h2>❤️ Tus favoritos</h2>
+ <div id="favoriteTracks"></div>
 </section>
-<section id="crear" class="page"><h2>Crear playlist</h2><div class="notice">Crea una colección personal para organizar tus canciones.</div><div class="searchbox"><input id="playlistName" placeholder="Nombre de la playlist"></div><button class="greenbtn" onclick="createPlaylist()">Crear</button><div id="created"></div></section>
-<section id="perfil" class="page"><div class="profile-card"><div class="avatar">♫</div><h2>Mi perfil</h2><p>Tu espacio musical</p></div><div class="setting">Cuenta y conexión</div><div class="setting" onclick="connectSpotify()">Conectar con Spotify　›</div><div class="setting">Configuración y privacidad　›</div><div class="setting">Acerca de Mi Música　›</div></section>
+
+<section id="detail" class="hidden">
+ <button class="secondary small" onclick="showPage('home')">
+  ← Volver
+ </button>
+ <h2 id="detailTitle"></h2>
+ <p class="notice" id="detailDescription"></p>
+ <div id="detailTracks"></div>
+</section>
+
+<section class="panel">
+ <h2>Guardar una copia</h2>
+ <p class="notice">
+  Puedes descargar una copia de tus playlists importadas.
+ </p>
+ <button onclick="backup()">Exportar mi biblioteca</button>
+</section>
+
 </main>
-<nav class="bottom"><button class="nav active" data-page="inicio" onclick="showPage('inicio')"><strong>⌂</strong>Inicio</button><button class="nav" data-page="buscar" onclick="showPage('buscar')"><strong>⌕</strong>Buscar</button><button class="nav" data-page="biblioteca" onclick="showPage('biblioteca')"><strong>▤</strong>Biblioteca</button><button class="nav" data-page="crear" onclick="showPage('crear')"><strong>＋</strong>Crear</button></nav>
+
+<nav class="tabs">
+ <button class="active" onclick="showPage('home',this)">⌂<br>Inicio</button>
+ <button onclick="showPage('library',this)">♫<br>Buscar</button>
+ <button onclick="showPage('favorites',this)">♥<br>Favoritos</button>
+</nav>
+
 <script>
-const SPOTIFY_CLIENT_ID="38ddc7a29f4345699a81c5fd7685256d";
-const SPOTIFY_REDIRECT_URI="https://rd2686406-svg.github.io/Mi-Musica/";
-const SCOPES="user-read-private user-library-read playlist-read-private playlist-read-collaborative";
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));}
-document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
-document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
-function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-async function connectSpotify(){
- if(!SPOTIFY_CLIENT_ID){alert('Falta configurar el Client ID de Spotify.');return}
- const verifier=base64url(crypto.getRandomValues(new Uint8Array(64)));
- const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
- const challenge=base64url(new Uint8Array(digest));
- sessionStorage.setItem('spotify_verifier',verifier);
- const params=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,response_type:'code',redirect_uri:SPOTIFY_REDIRECT_URI,code_challenge_method:'S256',code_challenge:challenge,scope:SCOPES});
- location.href='https://accounts.spotify.com/authorize?'+params.toString();
-}
-async function handleSpotifyCallback(){
- const params=new URLSearchParams(location.search);const code=params.get('code');
- if(!code)return;
- const verifier=sessionStorage.getItem('spotify_verifier');
- if(!verifier){setStatus('No se encontró la verificación de seguridad. Vuelve a conectar Spotify.');return}
+const STORAGE_KEY = "miMusica_imported_playlists_v1";
+const FAVORITE_KEY = "miMusica_favorites_v1";
+
+let playlists = load(STORAGE_KEY,[]);
+let favorites = load(FAVORITE_KEY,[]);
+let currentPlaylist = null;
+
+function load(key,fallback){
  try{
-  const body=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,grant_type:'authorization_code',code,redirect_uri:SPOTIFY_REDIRECT_URI,code_verifier:verifier});
-  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
-  const data=await r.json();if(!r.ok)throw new Error(data.error_description||data.error||r.status);
-  localStorage.setItem('spotify_access_token',data.access_token);localStorage.setItem('spotify_expires',Date.now()+data.expires_in*1000);
-  sessionStorage.removeItem('spotify_verifier');history.replaceState({},document.title,SPOTIFY_REDIRECT_URI);
-  setStatus('Spotify conectado. Pulsa “Importar música” para cargar tu biblioteca.');
- }catch(e){setStatus('No se pudo conectar con Spotify: '+e.message)}
+  return JSON.parse(localStorage.getItem(key)) || fallback;
+ }catch(e){return fallback}
 }
-function setStatus(t){document.getElementById('spotifyStatus').textContent=t}
-async function spotifyFetch(url){const token=localStorage.getItem('spotify_access_token');if(!token)throw new Error('Primero conecta Spotify.');if(Date.now()>Number(localStorage.getItem('spotify_expires')||0)-60000)throw new Error('La sesión de Spotify venció. Vuelve a conectar tu cuenta.');const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});if(!r.ok){let msg='Spotify respondió '+r.status;try{const j=await r.json();msg=j.error?.message||msg}catch(e){}throw new Error(msg)}return r.json()}
-async function importSpotifyLibrary(){
- setStatus('Cargando tus playlists de Spotify…');
- try{
-  const playlists=await spotifyFetch('https://api.spotify.com/v1/me/playlists?limit=50');
-  const saved=await spotifyFetch('https://api.spotify.com/v1/me/tracks?limit=50');
-  const list=document.getElementById('libraryList');list.innerHTML='';
-  (playlists.items||[]).forEach(p=>{const div=document.createElement('div');div.className='library-item';const img=p.images&&p.images[0]?.url;div.innerHTML='<div class="art">♫</div><div><b></b><small>Playlist • '+(p.tracks?.total||0)+' canciones</small></div>';div.querySelector('b').textContent=p.name; if(img){div.querySelector('.art').style.backgroundImage='url('+JSON.stringify(img)+')';div.querySelector('.art').style.backgroundSize='cover';div.querySelector('.art').textContent=''}div.onclick=()=>window.open(p.external_urls.spotify,'_blank');list.appendChild(div)});
-  const fav=document.createElement('div');fav.className='library-item';fav.innerHTML='<div class="art">♡</div><div><b>Canciones que te gustan</b><small>'+(saved.total||0)+' canciones guardadas • Abrir en Spotify</small></div>';fav.onclick=()=>window.open('https://open.spotify.com/collection/tracks','_blank');list.prepend(fav);
-  setStatus('Importación terminada: '+(playlists.items||[]).length+' playlists y '+(saved.total||0)+' canciones guardadas. Toca una playlist para abrirla en Spotify.');
- }catch(e){setStatus('No se pudo importar: '+e.message+'. Si aparece 403, puede ser una restricción de acceso de Spotify o de los permisos de la aplicación; no es posible corregirla solo cambiando el diseño.')}
+
+function save(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(playlists));
+ localStorage.setItem(FAVORITE_KEY,JSON.stringify(favorites));
 }
-function createPlaylist(){const n=document.getElementById('playlistName').value.trim();if(!n){alert('Escribe un nombre.');return}const d=document.createElement('div');d.className='library-item';d.innerHTML='<div class="art">♫</div><div><b></b><small>Playlist • Creada en Mi Música</small></div>';d.querySelector('b').textContent=n;document.getElementById('created').appendChild(d);document.getElementById('playlistName').value=''}
-function searchLocal(){const q=document.getElementById('q').value.trim();document.getElementById('searchResults').textContent=q?'Para buscar canciones en Spotify, abre Spotify y utiliza su buscador.':''}
-handleSpotifyCallback();
+
+function showPage(id,button){
+ document.querySelectorAll("main section").forEach(s=>
+  s.classList.add("hidden")
+ );
+ document.getElementById(id).classList.remove("hidden");
+
+ document.querySelectorAll(".tabs button").forEach(b=>
+  b.classList.remove("active")
+ );
+ if(button)button.classList.add("active");
+
+ if(id==="home")renderPlaylists();
+ if(id==="library")renderAll();
+ if(id==="favorites")renderFavorites();
+}
+
+function normalizeTrack(item){
+ const t=item.track || item.item || item;
+ if(!t || typeof t!=="object")return null;
+
+ const name=t.trackName || t.name || t.title ||
+  t.master_metadata_track_name || "";
+ let artist=t.artistName || t.artist || "";
+ if(Array.isArray(t.artists)){
+  artist=t.artists.map(a=>
+   typeof a==="string"?a:a.name
+  ).join(", ");
+ }
+ if(typeof artist==="object" && artist!==null)
+  artist=artist.name || "";
+
+ const album=t.albumName || t.album || "";
+ const uri=t.trackUri || t.uri ||
+  t.spotify_uri || t.master_metadata_album_album_name || "";
+
+ if(!name)return null;
+
+ let url="";
+ if(typeof uri==="string" && uri.startsWith("spotify:track:")){
+  url="https://open.spotify.com/track/"+uri.split(":").pop();
+ }else if(typeof t.external_urls?.spotify==="string"){
+  url=t.external_urls.spotify;
+ }else if(typeof uri==="string" && uri.startsWith("http")){
+  url=uri;
+ }
+
+ return {
+  id:uri || (name+"-"+artist),
+  name:name,
+  artist:artist || "Artista desconocido",
+  album:typeof album==="string"?album:"",
+  url:url
+ };
+}
+
+function findPlaylists(data){
+ const found=[];
+ const seen=new Set();
+
+ function walk(obj){
+  if(!obj || typeof obj!=="object")return;
+
+  if(Array.isArray(obj)){
+   obj.forEach(walk);
+   return;
+  }
+
+  const items=obj.items || obj.tracks ||
+   obj.trackList || obj.songs;
+
+  if(typeof obj.name==="string" && Array.isArray(items)){
+   const key=obj.name+"-"+items.length;
+   if(!seen.has(key)){
+    seen.add(key);
+    const tracks=items.map(normalizeTrack).filter(Boolean);
+    found.push({
+     name:obj.name,
+     description:obj.description || "",
+     tracks:tracks
+    });
+   }
+  }
+
+  Object.values(obj).forEach(value=>{
+   if(value && typeof value==="object")walk(value);
+  });
+ }
+
+ walk(data);
+ return found;
+}
+
+function importJSON(data){
+ const incoming=findPlaylists(data);
+
+ if(!incoming.length){
+  throw new Error(
+   "No encontré playlists. Selecciona el archivo playlists.json de Spotify."
+  );
+ }
+
+ let added=0;
+ incoming.forEach(p=>{
+  const existing=playlists.find(x=>x.name===p.name);
+  if(existing){
+   existing.tracks=p.tracks;
+   existing.description=p.description;
+  }else{
+   playlists.push(p);
+   added++;
+  }
+ });
+
+ save();
+ renderPlaylists();
+ document.getElementById("message").textContent=
+  "¡Importación correcta! "+incoming.length+
+  " playlists procesadas. "+added+" nuevas.";
+}
+
+function importCSV(text){
+ const lines=text.trim().split(/\r?\n/);
+ if(lines.length<2)throw new Error("El CSV está vacío.");
+
+ const sep=lines[0].includes(";")?";":",";
+ const headers=lines[0].split(sep).map(x=>
+  x.trim().toLowerCase().replace(/^"|"$/g,"")
+ );
+
+ const get=(row,names)=>{
+  const index=headers.findIndex(h=>names.includes(h));
+  if(index<0)return "";
+  return (row[index]||"").replace(/^"|"$/g,"").replace(/""/g,'"');
+ };
+
+ const tracks=lines.slice(1).map(line=>{
+  const row=line.split(sep);
+  return {
+   name:get(row,["track name","trackname","cancion","canción","name"]),
+   artist:get(row,["artist name","artist","artista"]),
+   album:get(row,["album name","album","álbum"])
+  };
+ }).filter(t=>t.name).map(normalizeTrack);
+
+ if(!tracks.length)
+  throw new Error("No pude encontrar canciones en el CSV.");
+
+ playlists.push({
+  name:"Playlist importada",
+  description:"Importada desde archivo CSV",
+  tracks:tracks
+ });
+ save();
+ renderPlaylists();
+ document.getElementById("message").textContent=
+  "Se importaron "+tracks.length+" canciones.";
+}
+
+document.getElementById("fileInput").addEventListener("change",
+ async function(e){
+  const file=e.target.files[0];
+  if(!file)return;
+
+  const msg=document.getElementById("message");
+  msg.textContent="Leyendo archivo...";
+
+  try{
+   const text=await file.text();
+
+   if(file.name.toLowerCase().endsWith(".csv")){
+    importCSV(text);
+   }else{
+    importJSON(JSON.parse(text));
+   }
+  }catch(error){
+   msg.textContent="No se pudo importar: "+error.message;
+  }
+
+  e.target.value="";
+ }
+);
+
+function renderPlaylists(){
+ const box=document.getElementById("playlistList");
+ box.innerHTML="";
+
+ if(!playlists.length){
+  box.innerHTML='<div class="empty">Todavía no tienes playlists importadas.</div>';
+  return;
+ }
+
+ playlists.forEach((p,i)=>{
+  const el=document.createElement("div");
+  el.className="playlist";
+  el.innerHTML=`
+   <div class="cover">♫</div>
+   <div class="info">
+    <strong></strong>
+    <small>${p.tracks.length} canciones</small>
+   </div>
+   <button class="secondary small">Abrir</button>
+  `;
+  el.querySelector("strong").textContent=p.name;
+  el.querySelector("button").onclick=()=>openPlaylist(i);
+  box.appendChild(el);
+ });
+}
+
+function openPlaylist(i){
+ currentPlaylist=i;
+ const p=playlists[i];
+ document.getElementById("detailTitle").textContent=p.name;
+ document.getElementById("detailDescription").textContent=
+  p.description || p.tracks.length+" canciones";
+ showPage("detail");
+ renderTracks(p.tracks,"detailTracks");
+}
+
+function renderTracks(tracks,target){
+ const box=document.getElementById(target);
+ box.innerHTML="";
+
+ if(!tracks.length){
+  box.innerHTML='<div class="empty">No hay canciones.</div>';
+  return;
+ }
+
+ tracks.forEach(t=>{
+  const el=document.createElement("div");
+  el.className="track";
+  const liked=favorites.includes(t.id);
+
+  el.innerHTML=`
+   <div class="cover">♫</div>
+   <div class="info">
+    <strong></strong>
+    <small></small>
+   </div>
+   <button class="secondary small favorite"></button>
+   <button class="small open">▶</button>
+  `;
+  el.querySelector(".info strong").textContent=t.name;
+  el.querySelector(".info small").textContent=
+   t.artist+(t.album?" · "+t.album:"");
+  el.querySelector(".favorite").textContent=liked?"♥":"♡";
+  el.querySelector(".favorite").onclick=()=>toggleFavorite(t);
+  el.querySelector(".open").onclick=()=>openTrack(t);
+  box.appendChild(el);
+ });
+}
+
+function allTracks(){
+ return playlists.flatMap(p=>p.tracks);
+}
+
+function renderAll(){
+ renderTracks(allTracks(),"allTracks");
+}
+
+function renderFavorites(){
+ const list=allTracks().filter(t=>favorites.includes(t.id));
+ renderTracks(list,"favoriteTracks");
+}
+
+function toggleFavorite(track){
+ if(favorites.includes(track.id)){
+  favorites=favorites.filter(id=>id!==track.id);
+ }else{
+  favorites.push(track.id);
+ }
+ save();
+
+ if(!document.getElementById("favorites").classList.contains("hidden"))
+  renderFavorites();
+ else if(currentPlaylist!==null)
+  renderTracks(playlists[currentPlaylist].tracks,"detailTracks");
+ else renderAll();
+}
+
+function openTrack(track){
+ if(track.url){
+  window.open(track.url,"_blank");
+ }else{
+  const query=encodeURIComponent(track.name+" "+track.artist);
+  window.open("https://open.spotify.com/search/"+query,"_blank");
+ }
+}
+
+document.getElementById("search").addEventListener("input",function(){
+ const q=this.value.toLowerCase();
+ const result=allTracks().filter(t=>
+  (t.name+" "+t.artist+" "+t.album).toLowerCase().includes(q)
+ );
+ renderTracks(result,"allTracks");
+});
+
+function backup(){
+ const blob=new Blob(
+  [JSON.stringify({playlists,favorites},null,2)],
+  {type:"application/json"}
+ );
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="mi-musica-respaldo.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+renderPlaylists();
 </script>
 </body>
 </html>
